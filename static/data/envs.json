@@ -1,0 +1,20 @@
+{
+ "v": 1,
+ "shared": "shared/",
+ "envs": [
+  {
+   "id": "very-messy",
+   "label": {
+    "en": "Very messy",
+    "zh": "很乱"
+   },
+   "dir": "very-messy/",
+   "world": "house_pick_hard",
+   "points": 50,
+   "pairs": 2450,
+   "reached": 2415
+  }
+ ],
+ "default": "very-messy",
+ "updated": "2026-12-10 16:13:40"
+}

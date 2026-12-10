@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Pick any two points · humanoid navigation in a cluttered house</title>
+  <meta name="description" content="Pick a start and a goal in a cluttered house and watch a Unitree G1 humanoid walk there in 3-D. Every start-goal pair was driven beforehand by the navigation stack in MuJoCo.">
+  <meta name="theme-color" content="#14171c">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/css/pick.css">
+  <link rel="modulepreload" href="static/js/pick.min.js">
+</head>
+<body>
+  <div class="rp" id="app">
+    <div class="rp__stage" id="stage"></div>
+
+    <header class="rp__top">
+      <div class="rp__brand glass">
+        <h1><span data-i18n="brand.h1">Pick any two points</span><button type="button" class="pk__envchip" id="envChip" hidden></button></h1>
+        <p data-i18n-html="brand.p">Unitree G1 &middot; MuJoCo &middot; a cluttered house &middot; every start&ndash;goal pair was driven beforehand by the navigation stack; the page replays the run you pick</p>
+        <div class="pk__tally" id="tally" hidden></div>
+        <div class="pk__pair" id="pairInfo" hidden></div>
+        <div class="rp__hint" id="hint" data-i18n-html="hint">pick a start and a goal on the map &middot; drag to look around &middot; 1 / 2 / 3 cameras &middot; space to pause</div>
+      </div>
+      <div class="rp__tools glass">
+        <div class="seg" id="cams" role="radiogroup" aria-label="Camera" data-i18n-aria="cam.group">
+          <button type="button" data-cam="orbit" title="Free orbit (1)" data-i18n-title="cam.orbit.t" data-i18n="cam.orbit">Orbit</button>
+          <button type="button" data-cam="chase" title="Chase camera behind the robot (2)" data-i18n-title="cam.chase.t" data-i18n="cam.chase">Chase</button>
+          <button type="button" data-cam="fp" title="First person: head camera (3)" data-i18n-title="cam.fp.t"><span class="lbl-l" data-i18n="cam.fp">First person</span><span class="lbl-s" data-i18n="cam.fp.s">Head</span></button>
+        </div>
+        <button type="button" class="rp__icon pk__layersbtn" id="layersBtn" aria-label="Layers and quality" aria-expanded="false" title="Layers" data-i18n-aria="layers.aria" data-i18n-title="layers.t">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5L12 3z"/><path d="m2 12.5 10 5.5 10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m2 16.5 10 5.5 10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="tools__more" id="toolsMore">
+        <div class="toggles" id="toggles" aria-label="Overlays" data-i18n-aria="ov.group">
+          <button type="button" data-ov="path" title="The fixed global route (P)" data-i18n-title="ov.path.t"><i class="sw sw--path"></i><span data-i18n="ov.path">Route</span></button>
+          <button type="button" data-ov="trail" title="Walked trail (T)" data-i18n-title="ov.trail.t"><i class="sw sw--trail"></i><span data-i18n="ov.trail">Trail</span></button>
+          <button type="button" data-ov="goal" title="Start and goal markers (G)" data-i18n-title="ov.goal.t"><i class="sw sw--goal"></i><span data-i18n="ov.goal">Goal</span></button>
+          <button type="button" data-ov="lidar" title="The 2-D laser scan the local planner sees (L)" data-i18n-title="ov.lidar.t"><i class="sw sw--scan"></i><span data-i18n="ov.lidar">Laser</span></button>
+          <button type="button" data-ov="xray" title="See through walls near the robot (X)" data-i18n-title="ov.xray.t"><i class="sw sw--xray"></i><span data-i18n="ov.xray">X-ray</span></button>
+        </div>
+        <div class="tools__q">
+          <span data-i18n="q.label">Quality</span>
+          <div class="seg seg--small js-quality" role="radiogroup" aria-label="Render quality" data-i18n-aria="q.group">
+            <button type="button" data-q="auto" data-i18n="q.auto">Auto</button>
+            <button type="button" data-q="high" data-i18n="q.high">High</button>
+            <button type="button" data-q="low" data-i18n="q.low">Low</button>
+          </div>
+        </div>
+        </div>
+      </div>
+    </header>
+
+    <aside class="rp__hud glass" id="hud" aria-live="off">
+      <div class="hud__pair" id="hudPair"></div>
+      <div class="hud__row">
+        <span class="hud__state" id="hudState">INIT</span>
+        <span class="hud__time" id="hudTime">0.0 s</span>
+      </div>
+      <div class="hud__grid">
+        <span data-i18n="hud.goal">to goal</span><b id="hudGoal">&ndash;</b>
+        <span data-i18n="hud.speed">speed</span><b id="hudSpeed">&ndash;</b>
+        <span data-i18n="hud.contacts">contacts</span><b id="hudContacts">0</b>
+      </div>
+      <div class="hud__flash" id="hudFlash" hidden></div>
+      <div class="hud__end" id="hudEnd" hidden></div>
+    </aside>
+
+    <aside class="pk__map glass" id="mapBox" aria-label="Pick a start and a goal" data-i18n-aria="map.aria">
+      <div class="map__head">
+        <button type="button" class="map__fold" id="mapFold" aria-expanded="true" title="Hide or show the map (M)" data-i18n-title="map.fold.t"><span class="map__chev"></span><span data-i18n="map.fold">Map</span></button>
+        <span class="map__hint" id="mapHint">Click a start point</span>
+        <span class="map__busy" id="mapBusy" hidden></span>
+        <button type="button" class="map__close" id="mapClose" aria-label="Close the map" data-i18n-aria="map.close">&times;</button>
+      </div>
+      <div class="map__body">
+        <div class="map__env" id="envRow" hidden>
+          <span class="env__label" data-i18n="env.label">Environment</span>
+          <div class="seg seg--small env__seg" id="envSeg" role="radiogroup" aria-label="Environment" data-i18n-aria="env.group"></div>
+        </div>
+        <div class="map__canvas" id="mapWrap">
+          <canvas id="map" aria-label="Floor plan: click to pick a start, then a goal" data-i18n-aria="map.canvas"></canvas>
+          <div class="map__tip" id="mapTip" hidden></div>
+        </div>
+        <div class="map__foot">
+          <div class="map__btns">
+            <button type="button" id="btnSwap" title="Swap start and goal (S)" data-i18n-title="btn.swap.t" data-i18n="btn.swap">Swap</button>
+            <button type="button" id="btnClear" title="Clear the selection (C)" data-i18n-title="btn.clear.t" data-i18n="btn.clear">Clear</button>
+            <button type="button" id="btnRandom" title="Play a random pair (R)" data-i18n-title="btn.random.t" data-i18n="btn.random">Random</button>
+          </div>
+          <div class="map__legend" id="mapLegend">
+            <span><i class="dot dot--start"></i><span data-i18n="leg.start">start</span></span>
+            <span><i class="dot dot--goal"></i><span data-i18n="leg.goal">goal</span></span>
+            <span class="leg--ab"><i class="dot dot--ok"></i><span data-i18n="leg.ok">reached</span></span>
+            <span class="leg--ab"><i class="dot dot--fail"></i><span data-i18n="leg.fail">failed</span></span>
+            <span class="leg--ab" id="legNone"><i class="dot dot--none"></i><span data-i18n="leg.none">not run</span></span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="rp__bar glass">
+      <button type="button" class="rp__play" id="play" aria-label="Pause">
+        <svg viewBox="0 0 24 24" class="i-pause"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <div class="rp__scrub" id="scrub">
+        <canvas id="strip" aria-hidden="true"></canvas>
+        <input type="range" id="time" min="0" max="1" step="0.01" value="0" aria-label="Time" data-i18n-aria="time">
+      </div>
+      <span class="rp__clock" id="clock">0.0 / 0.0 s</span>
+      <div class="seg seg--small" id="speeds" role="radiogroup" aria-label="Playback speed" data-i18n-aria="speeds">
+        <button type="button" data-s="0.5">0.5&times;</button>
+        <button type="button" data-s="1">1&times;</button>
+        <button type="button" data-s="2">2&times;</button>
+        <button type="button" data-s="4">4&times;</button>
+      </div>
+      <div class="seg seg--small js-quality" id="quality" role="radiogroup" aria-label="Render quality" data-i18n-aria="q.group" title="Render quality: Auto picks by frame rate; Low turns off shadows and renders fewer pixels">
+        <button type="button" data-q="auto" data-i18n="q.auto">Auto</button>
+        <button type="button" data-q="high" data-i18n="q.high">High</button>
+        <button type="button" data-q="low" data-i18n="q.low">Low</button>
+      </div>
+      <button type="button" class="pk__mapbtn" id="mapBtn" aria-label="Pick a start and a goal on the map" aria-expanded="false" data-i18n-aria="mapbtn.aria">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="mapbtn">Map</span>
+      </button>
+      <button type="button" class="rp__icon pk__lang" id="langBtn" aria-label="中文" title="切换到中文" data-i18n="lang.btn" data-i18n-aria="lang.aria" data-i18n-title="lang.t">中</button>
+      <button type="button" class="rp__icon" id="aboutBtn" aria-label="About this page" title="About" data-i18n-aria="about.aria" data-i18n-title="about.t">?</button>
+    </footer>
+
+    <div class="rp__legend" id="legend">
+      <span><i style="background:#2ea043"></i><span data-i18n="st.NORMAL">NORMAL</span></span>
+      <span><i style="background:#d29922"></i><span data-i18n="st.CAUTIOUS">CAUTIOUS</span></span>
+      <span><i style="background:#cf4437"></i><span data-i18n="st.RECOVER">RECOVER</span></span>
+      <span><i style="background:#1f6feb"></i><span data-i18n="st.REACH_GOAL">REACH_GOAL</span></span>
+      <span><i class="tick"></i><span data-i18n="st.contact">contact</span></span>
+    </div>
+
+    <div class="pk__touchhint" id="touchHint" hidden data-i18n-html="touch">Tap <b>Map</b> to pick two points &middot; drag to turn &middot; pinch to zoom</div>
+    <div class="pk__toast" id="toast" role="status" hidden></div>
+    <div class="pk__stream" id="stream" hidden><i id="streamBar"></i><span id="streamText"></span></div>
+
+    <section class="rp__about glass" id="about" hidden>
+      <button type="button" class="rp__close" id="aboutClose" aria-label="Close" data-i18n-aria="close">&times;</button>
+      <h2 data-i18n="about.h2">What you are looking at</h2>
+      <p data-i18n-html="about.p">A Unitree G1 humanoid walks between two points of a cluttered house in the MuJoCo simulator. Points are spread
+        over the rooms, and every ordered pair of them was driven beforehand by the same navigation stack, once each.
+        The browser redraws the run from its log (body pose and
+        joint angles 15 times a second, the laser scan, the planner&rsquo;s state); nothing is re-simulated.</p>
+      <p id="aboutScene"></p>
+      <h3 data-i18n="about.h3pipe">The pipeline in each run</h3>
+      <ol>
+        <li data-i18n-html="about.pipe1">Head lidar (10 Hz) &rarr; 2-D scan (<span class="sw sw--scan"></span> red dots: what the local planner sees) &rarr; costmaps</li>
+        <li data-i18n-html="about.pipe2">Global route: fixed per pair, computed once on the floor plan (<span class="sw sw--path"></span> green)</li>
+        <li data-i18n-html="about.pipe3">Local planner: sampling-based DDP at 20 Hz, with a NORMAL / CAUTIOUS / RECOVER state machine</li>
+        <li data-i18n-html="about.pipe4">Velocity command &rarr; walking policy (NVIDIA GEAR-SONIC, human-like gait) at 50 Hz</li>
+      </ol>
+      <h3 data-i18n="about.h3run">This run</h3>
+      <dl class="stats" id="aboutStats"></dl>
+      <h3 data-i18n="about.h3ctl">Controls</h3>
+      <p class="small" data-i18n-html="about.ctl">Map: click (tap) a start, then a goal: the run plays at once. A click anywhere snaps to the nearest
+        point; the next click starts a new pair (click the green start to keep it and pick another goal); shift-click or
+        right-click sets a new start. On a phone: one finger turns the camera, two fingers zoom. Orbit: drag, scroll, right-drag to pan. Chase: drag to swing the camera, scroll to
+        zoom. First person: drag to look around. Keys: space play / pause, &larr; &rarr; seek 5 s, 1 2 3 cameras,
+        P T G L X overlays, R random pair, S swap, C clear, M map.</p>
+      <p class="small muted" id="aboutTally"></p>
+      <p class="small muted" data-i18n="about.credit">Rendered with three.js (MIT). Scene, robot and motion exported from the MuJoCo runs.</p>
+    </section>
+
+    <div class="rp__load" id="load">
+      <div class="load__box">
+        <div class="load__title" data-i18n="load">Loading&hellip;</div>
+        <div class="load__bar"><i id="loadBar"></i></div>
+        <div class="load__text" id="loadText">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+  <noscript><p class="noscript">This page needs JavaScript and WebGL 2. 这个页面需要 JavaScript 和 WebGL 2。</p></noscript>
+  <script type="module" src="static/js/pick.min.js"></script>
+</body>
+</html>
