@@ -3,6 +3,30 @@
  "shared": "shared/",
  "envs": [
   {
+   "id": "tidy",
+   "label": {
+    "en": "Tidy",
+    "zh": "整洁"
+   },
+   "dir": "tidy/",
+   "world": "house_pick_tidy",
+   "points": 50,
+   "pairs": 2450,
+   "reached": 2450
+  },
+  {
+   "id": "messy",
+   "label": {
+    "en": "Messy",
+    "zh": "有点乱"
+   },
+   "dir": "messy/",
+   "world": "house_pick_messy",
+   "points": 50,
+   "pairs": 2450,
+   "reached": 2446
+  },
+  {
    "id": "very-messy",
    "label": {
     "en": "Very messy",
@@ -15,6 +39,6 @@
    "reached": 2415
   }
  ],
- "default": "very-messy",
- "updated": "2026-12-10 16:13:40"
+ "default": "messy",
+ "updated": "2026-12-10 17:59:22"
 }

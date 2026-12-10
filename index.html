@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Pick any two points · humanoid navigation in a cluttered house</title>
-  <meta name="description" content="Pick a start and a goal in a cluttered house and watch a Unitree G1 humanoid walk there in 3-D. Every start-goal pair was driven beforehand by the navigation stack in MuJoCo.">
+  <title>Pick any two points · humanoid navigation in a house, tidy to very messy</title>
+  <meta name="description" content="Pick a house (tidy, messy or very messy), a start and a goal, and watch a Unitree G1 humanoid walk there in 3-D. Every start-goal pair was driven beforehand by the navigation stack in MuJoCo.">
   <meta name="theme-color" content="#14171c">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="static/css/pick.css">
@@ -19,7 +19,7 @@
     <header class="rp__top">
       <div class="rp__brand glass">
         <h1><span data-i18n="brand.h1">Pick any two points</span><button type="button" class="pk__envchip" id="envChip" hidden></button></h1>
-        <p data-i18n-html="brand.p">Unitree G1 &middot; MuJoCo &middot; a cluttered house &middot; every start&ndash;goal pair was driven beforehand by the navigation stack; the page replays the run you pick</p>
+        <p data-i18n-html="brand.p">Unitree G1 &middot; MuJoCo &middot; one house, tidy to very messy &middot; every start&ndash;goal pair was driven beforehand by the navigation stack; the page replays the run you pick</p>
         <div class="pk__tally" id="tally" hidden></div>
         <div class="pk__pair" id="pairInfo" hidden></div>
         <div class="rp__hint" id="hint" data-i18n-html="hint">pick a start and a goal on the map &middot; drag to look around &middot; 1 / 2 / 3 cameras &middot; space to pause</div>
@@ -144,8 +144,9 @@
     <section class="rp__about glass" id="about" hidden>
       <button type="button" class="rp__close" id="aboutClose" aria-label="Close" data-i18n-aria="close">&times;</button>
       <h2 data-i18n="about.h2">What you are looking at</h2>
-      <p data-i18n-html="about.p">A Unitree G1 humanoid walks between two points of a cluttered house in the MuJoCo simulator. Points are spread
-        over the rooms, and every ordered pair of them was driven beforehand by the same navigation stack, once each.
+      <p data-i18n-html="about.p">A Unitree G1 humanoid walks between two points of a house in the MuJoCo simulator. The house comes in three
+        versions (tidy, messy, very messy: the buttons at the top of the map) with the same 50 points spread over the rooms.
+        In each version every ordered pair of points was driven beforehand by the same navigation stack, once each.
         The browser redraws the run from its log (body pose and
         joint angles 15 times a second, the laser scan, the planner&rsquo;s state); nothing is re-simulated.</p>
       <p id="aboutScene"></p>
