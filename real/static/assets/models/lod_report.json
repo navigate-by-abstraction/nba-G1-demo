@@ -1,0 +1,92 @@
+{
+ "ArmChair_01": {
+  "tris": 5626,
+  "lod": 5626
+ },
+ "ClassicNightstand_01": {
+  "tris": 2002,
+  "lod": 2002
+ },
+ "Sofa_01": {
+  "tris": 4101,
+  "lod": 4101
+ },
+ "cardboard_box_01": {
+  "tris": 16952,
+  "lod": 2034,
+  "ratios": {
+   "*": 0.12
+  }
+ },
+ "compost_bag_02": {
+  "tris": 12096,
+  "lod": 3628,
+  "ratios": {
+   "*": 0.3
+  }
+ },
+ "dining_chair_02": {
+  "tris": 22013,
+  "lod": 5502,
+  "ratios": {
+   "*": 0.25
+  }
+ },
+ "hanging_picture_frame_01": {
+  "tris": 2586,
+  "lod": 2586
+ },
+ "metal_office_desk": {
+  "tris": 6898,
+  "lod": 6898
+ },
+ "modern_coffee_table_01": {
+  "tris": 4504,
+  "lod": 4504
+ },
+ "plastic_crate_02": {
+  "tris": 5840,
+  "lod": 3212,
+  "ratios": {
+   "*": 0.55
+  }
+ },
+ "potted_plant_02": {
+  "tris": 69806,
+  "lod": 16065,
+  "ratios": {
+   "low.008": 0.2,
+   "Circle.001": 0.3,
+   "Circle": 0.4
+  }
+ },
+ "side_table_01": {
+  "tris": 2756,
+  "lod": 2756
+ },
+ "steel_frame_shelves_03": {
+  "tris": 8396,
+  "lod": 8396
+ },
+ "wicker_basket_02": {
+  "tris": 17850,
+  "lod": 5353,
+  "ratios": {
+   "*": 0.3
+  }
+ },
+ "wooden_bookshelf_worn": {
+  "tris": 10106,
+  "lod": 4547,
+  "ratios": {
+   "*": 0.45
+  }
+ },
+ "wooden_stool_01": {
+  "tris": 10946,
+  "lod": 3283,
+  "ratios": {
+   "*": 0.3
+  }
+ }
+}

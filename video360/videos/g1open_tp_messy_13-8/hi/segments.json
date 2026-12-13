@@ -1,0 +1,23 @@
+{
+ "mime": "video/mp4; codecs=\"hvc1.1.6.L180.B0\"",
+ "init": "init.mp4",
+ "segments": [
+  "seg_000.m4s",
+  "seg_001.m4s",
+  "seg_002.m4s",
+  "seg_003.m4s",
+  "seg_004.m4s",
+  "seg_005.m4s",
+  "seg_006.m4s",
+  "seg_007.m4s",
+  "seg_008.m4s",
+  "seg_009.m4s",
+  "seg_010.m4s",
+  "seg_011.m4s",
+  "seg_012.m4s"
+ ],
+ "width": 6144,
+ "height": 3072,
+ "fps": 30,
+ "bytes": 54641188
+}

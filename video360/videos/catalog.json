@@ -1,0 +1,38 @@
+{
+ "tiers": {
+  "lo": "video/mp4; codecs=\"avc1.640033\"",
+  "hi": "video/mp4; codecs=\"hvc1.1.6.L180.B0\""
+ },
+ "videos": [
+  {
+   "id": "g1open_tp_messy_13-8",
+   "pitch": -0.6,
+   "en": "Unitree G1: seven rooms in one go",
+   "zh": "G1 人形机器人：一口气穿过七个房间",
+   "en_sub": "En-suite to kids' room in a cluttered house: 32.7 m in 47.8 s. The camera follows behind it and turns slowly; the map shows where it is and where you are looking.",
+   "zh_sub": "从主卧卫生间走到儿童房，一路都是杂物：32.7 米，47.8 秒。相机跟在它身后，转得很慢；小地图显示它走到哪、你在看哪。",
+   "en_short": "7 rooms",
+   "zh_short": "七个房间"
+  },
+  {
+   "id": "g1open_tp_messy_48-7",
+   "pitch": -0.6,
+   "en": "Unitree G1: garage to kids' room",
+   "zh": "G1 人形机器人：车库到儿童房",
+   "en_sub": "Starts beside the SUV, then utility room, kitchen, living room and hallway: 27.5 m in 42 s. The camera follows behind it and turns slowly; the map shows where it is and where you are looking.",
+   "zh_sub": "从车旁出发，经过杂物间、厨房、客厅、走廊：27.5 米，42 秒。相机跟在它身后，转得很慢；小地图显示它走到哪、你在看哪。",
+   "en_short": "From the garage",
+   "zh_short": "车库出发"
+  },
+  {
+   "id": "g1open_tp2_vmessy_42-15",
+   "pitch": -0.75,
+   "en": "Unitree G1: the very messy house",
+   "zh": "G1 人形机器人：特别乱的房子",
+   "en_sub": "Utility room to en-suite, 15.5 m with 11 tight passes; it backs up once (3 s) where the way is blocked. The camera follows behind it and turns slowly; the map shows where it is and where you are looking.",
+   "zh_sub": "杂物间到主卧卫生间，15.5 米，11 处窄缝；路被堵住的地方倒退了一次（3 秒）。相机跟在它身后，转得很慢；小地图显示它走到哪、你在看哪。",
+   "en_short": "Very messy",
+   "zh_short": "特别乱"
+  }
+ ]
+}
