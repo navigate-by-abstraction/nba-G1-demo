@@ -7,9 +7,9 @@ const $ = (s) => document.querySelector(s);
 const LANG = (navigator.language || '').startsWith('zh') ? 'zh' : 'en';
 const T = {
   en: { demo: 'Interactive version: pick any two points →', drag: 'Drag to look around · scroll / pinch to zoom', play: 'Play', pause: 'Pause', loading: 'Loading…',
-        front: 'Look ahead', tierHi: 'Sharper (6K)', tierLo: 'Standard (4K)' },
+        front: 'Look ahead', tierHi: 'Sharper (6K)', tierLo: 'Standard (4K)', tierSharp: 'Sharper (8K)' },
   zh: { demo: '交互版：任选两个点 →', drag: '拖动画面向四周看 · 滚轮 / 双指缩放', play: '播放', pause: '暂停', loading: '加载中…',
-        front: '看向前方', tierHi: '更清晰 (6K)', tierLo: '标准 (4K)' },
+        front: '看向前方', tierHi: '更清晰 (6K)', tierLo: '标准 (4K)', tierSharp: '更清晰 (8K)' },
 };
 const t = (k) => T[LANG][k] || T.en[k];
 
@@ -147,9 +147,15 @@ export async function start() {
 
   // segment loading
   let mse = null;
-  // catalog.tiers = { lo: mime, hi: mime }: offer the sharper tier only where this browser decodes its codec
+  // catalog.tiers = { lo: mime, hi: mime }: offer the sharper tier only where this browser decodes its codec.
+  // A video with item.sharp (mime of videos/<id>/sharp, e.g. 8K AV1) offers that tier behind the button on desktops
+  // that decode it. Every video opens in lo (4K H.264): 12-14, the 8K / 6K AV1 tiers dropped 17-26 % of frames in
+  // Chrome on the user's PC. item.hi === false: the video has no 6K 'hi' folder. item.fov = the video's default vertical field of view (degrees, else 80).
   const canType = (m) => !!m && ((window.MediaSource && MediaSource.isTypeSupported(m)) || video.canPlayType(m) === 'probably');
-  const hiOK = !!(cat.tiers && cat.tiers.hi) && canType(cat.tiers.hi) && !/iPhone|Android/i.test(navigator.userAgent);
+  const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  const hiOK = !!(cat.tiers && cat.tiers.hi) && canType(cat.tiers.hi) && !mobile;
+  const alt = (item) => (!mobile && item.sharp && canType(item.sharp)) ? 'sharp' : (hiOK && item.hi !== false ? 'hi' : null);
+  const pick = () => 'lo';
   let tier = 'lo';
   async function load(item) {
     $('#v360-status').textContent = t('loading');
@@ -174,7 +180,8 @@ export async function start() {
         if (mse === ms && ms.readyState === 'open') ms.endOfStream();
       })();
     }
-    look.yaw = 0; look.pitch = item.pitch ?? -0.18; setView();
+    look.yaw = 0; look.pitch = item.pitch ?? -0.18; look.fov = item.fov ?? 80; setView();
+    syncTier();
     if (mini) mini.load(`videos/${item.id}/map.json`);
     try { await video.play(); } catch (_) {}
     $('#v360-status').textContent = '';
@@ -189,13 +196,14 @@ export async function start() {
     b.type = 'button';
     b.textContent = item[LANG + '_short'] || item[LANG] || item.en;
     b.addEventListener('click', () => { list.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-      b.setAttribute('aria-pressed', 'true'); cur = item; load(item); });
+      b.setAttribute('aria-pressed', 'true'); cur = item; tier = pick(item); load(item); });
     list.appendChild(b);
   });
   // ?v=<id> opens that video first (shareable link); unknown ids fall back to the first one
   const want = new URLSearchParams(location.search).get('v');
   const i0 = Math.max(0, cat.videos.findIndex((x) => x.id === want));
   let cur = cat.videos[i0];
+  tier = pick(cur);
   list.querySelectorAll('button')[i0].setAttribute('aria-pressed', 'true');
   $('#v360-hint').textContent = t('drag');
   if ($('#v360-demo')) $('#v360-demo').textContent = t('demo');
@@ -205,15 +213,16 @@ export async function start() {
   video.addEventListener('play', sync);
   video.addEventListener('pause', sync);
   $('#v360-front').textContent = t('front');
-  $('#v360-front').addEventListener('click', () => { look.yaw = 0; look.pitch = cur.pitch ?? -0.18; look.fov = 80; setView(); });
+  $('#v360-front').addEventListener('click', () => { look.yaw = 0; look.pitch = cur.pitch ?? -0.18; look.fov = cur.fov ?? 80; setView(); });
   const tb = $('#v360-tier');
-  if (hiOK) {
-    tb.textContent = t('tierHi');
-    tb.addEventListener('click', () => { tier = tier === 'lo' ? 'hi' : 'lo'; tb.textContent = tier === 'lo' ? t('tierHi') : t('tierLo');
-      const tm = video.currentTime; load(cur).then(() => { video.currentTime = tm; }); });
-  } else {
-    tb.hidden = true;
+  // tier button: switches the current video between lo and its sharper tier (8K "sharp" if it has one, else 6K "hi")
+  function syncTier() {
+    const a = alt(cur);
+    tb.hidden = !a;
+    if (a) tb.textContent = tier === 'lo' ? t(a === 'sharp' ? 'tierSharp' : 'tierHi') : t('tierLo');
   }
+  tb.addEventListener('click', () => { const a = alt(cur); if (!a) return; tier = tier === 'lo' ? a : 'lo'; syncTier();
+    const tm = video.currentTime, v = { ...look }; load(cur).then(() => { video.currentTime = tm; Object.assign(look, v); setView(); }); });
   const bar = $('#v360-bar');
   video.addEventListener('timeupdate', () => { if (video.duration) bar.value = String(video.currentTime / video.duration * 1000); });
   bar.addEventListener('input', () => { if (video.duration) video.currentTime = Number(bar.value) / 1000 * video.duration; });

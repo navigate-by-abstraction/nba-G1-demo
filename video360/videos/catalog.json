@@ -33,6 +33,18 @@
    "zh_sub": "杂物间到主卧卫生间，15.5 米，11 处窄缝；路被堵住的地方倒退了一次（3 秒）。相机跟在它身后，转得很慢；小地图显示它走到哪、你在看哪。",
    "en_short": "Very messy",
    "zh_short": "特别乱"
+  },
+  {
+   "id": "g1real_y3d_clutter4_fix",
+   "pitch": -0.32,
+   "fov": 62,
+   "hi": false,
+   "en": "Unitree G1: birch garden to living room (Unreal Engine 5)",
+   "zh": "G1 人形机器人：从白桦林花园走进客厅（Unreal Engine 5）",
+   "en_sub": "Through a birch garden, in at the door and across a cluttered house in soft daylight. In the garden a grazing doe and a fox stay at least 4 m from the G1's path, and four crows sit on the lawn (two fly off); inside, two cats watch it go by. 45.6 m in 57.7 s, no contact.",
+   "zh_sub": "穿过白桦林花园，从门口进屋，走过堆满杂物的房子，柔和的日光。花园里一只低头吃草的母鹿和一只狐狸，离 G1 的路线都在 4 米以上；草地上有四只乌鸦（两只会飞走）；屋里两只猫坐着看它经过。45.6 米，57.7 秒，没有碰到任何东西。",
+   "en_short": "Garden to living room",
+   "zh_short": "花园到客厅"
   }
  ]
 }
